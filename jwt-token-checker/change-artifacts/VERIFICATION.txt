@@ -1,0 +1,50 @@
+GCASH branch verification
+Changed branch/field: gcash / proxyUrl -> result.gcash.has_gcash, result.gcash.reason, result.gcash.cpmt
+Original hashes preserved before modification:
+package.json 6d22bb7b626fa2047714e9eadf4a5abd1f4802608ccae87c3e20efb2bc46f3f7
+src/server.js 9152d1b9d17264207fb316def4d643729df2667e5ad07fb4cc44e7c2a9b8d765c
+public/app.js af1a099d4be160f511f0e34792a18dfe0b7ef6d730d3059a7b91ac2e219dc3e1
+public/index.html 2d3e8331f7b4a97eb967af3221a89dc97dea7f8335dc144d287706d2a27e357e
+public/style.css 3c63dbbb3b46c558e0906927f48ebee45f62a9b382a3fbb9ccb08716003407d6
+
+Artifacts:
+- /Users/cong/Desktop/AI相关/jwt-token-checker/change-artifacts/MODIFIED_FILE
+- /Users/cong/Desktop/AI相关/jwt-token-checker/change-artifacts/DIFF_FILE
+- /Users/cong/Desktop/AI相关/jwt-token-checker/change-artifacts/VERIFICATION.txt
+- /Users/cong/Desktop/AI相关/jwt-token-checker/change-artifacts/ROLLBACK.sh
+
+BASELINE:
+Command: npm test
+Literal output/result: 11 tests, 11 pass, 0 fail
+Exit status: 0
+
+MODIFIED:
+Command: npm test
+Literal output/result: 15 tests, 15 pass, 0 fail
+Exit status: 0
+Command: node --check src/server.js && node --check src/gcash-checker.js && node --check public/app.js
+Literal output/result: no output; syntax checks passed
+Exit status: 0
+Command: curl -fsS http://127.0.0.1:8787/ | rg -o 'GCash 资格|proxyUrl|gcashEnabled' | sort | uniq -c
+Literal output/result: GCash 资格, gcashEnabled, proxyUrl each detected once
+Exit status: 0
+
+ROLLBACK:
+Command: cp src/gcash-checker.js change-artifacts/MODIFIED_FILE && ./change-artifacts/ROLLBACK.sh && cmp change-artifacts/MODIFIED_FILE change-artifacts/ORIGINAL_COPY
+Literal output/result: ROLLBACK_OK: MODIFIED_FILE restored from ORIGINAL_COPY; cmp produced no output
+Exit status: 0
+Restored behavior/status: artifact copy matches ORIGINAL_COPY; working project remains on modified GCASH branch.
+
+FOLLOW-UP UI FIX:
+Changed branch/field: result.gcash.reason checkout-failed -> 查询失败 + result.gcash.message; pm-unavailable -> 无资格
+Command: node --check public/app.js && npm test
+Literal output/result: syntax check produced no output; 15 tests, 15 pass, 0 fail
+Exit status: 0
+Restored behavior/status: checkout failures no longer appear as eligibility results; only a completed checkout without cpmt_* displays 无资格.
+
+FOLLOW-UP COLUMN FIX:
+Changed branch/field: visible result table item.fingerprint -> item.gcash
+Command: node --check public/app.js && npm test && verify GCash header/fingerprint absence with rg
+Literal output/result: GCash header found once; visible fingerprint cell/column not found; 15 tests, 15 pass, 0 fail
+Exit status: 0
+Restored behavior/status: result table now displays GCash where the fingerprint column was; fingerprint remains available only in exported/internal result data.

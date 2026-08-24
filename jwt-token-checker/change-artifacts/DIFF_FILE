@@ -1,0 +1,9 @@
+GCASH eligibility branch
+
+1. Added src/gcash-checker.js: PH/PHP checkout probe, HTTP proxy normalization, cpmt_* extraction, and structured reason fields.
+2. Added server request fields gcash/proxyUrl and attaches result.gcash to stream and JSON responses.
+3. Added UI toggle, proxy field, GCash result column, and CSV fields.
+4. Added undici dependency and focused unit coverage.
+5. GCash UI now maps checkout-failed to “查询失败”, shows the detailed message, and reserves “无资格” only for pm-unavailable.
+6. Expanded the GCash column to 180px and corrected CSV failure classification.
+7. Replaced the visible fingerprint column with the always-visible GCash column; fingerprints remain excluded from the table.
